@@ -39,7 +39,7 @@ final class HuntingEquipment {
             case BOX_TRAP:
                 return List.of(Set.of(trap.getItemId(), ItemID.PACK_BOX_TRAP, net.runelite.api.ItemID.HUNTER_KIT));
             case NET_TRAP:
-                return List.of(Set.of(trap.getItemId()), Set.of(ItemID.ROPE));
+                return List.of(Set.of(trap.getItemId(), ItemID.NET_TRAP), Set.of(ItemID.ROPE, ItemID.NET_TRAP));
             case NOOSE:
                 return List.of(Set.of(trap.getItemId(), net.runelite.api.ItemID.HUNTER_KIT));
             case PIT:

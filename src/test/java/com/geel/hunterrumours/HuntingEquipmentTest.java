@@ -26,8 +26,9 @@ public class HuntingEquipmentTest {
     }
 
     @Test
-    public void requiresBothNetTrapPartsAndCountsEquipmentInACarriedKit() {
-        assertEquals(List.of(Set.of(ItemID.NET), Set.of(ItemID.ROPE)), HuntingEquipment.requiredFor(Trap.NET_TRAP, client));
+    public void acceptsANetTrapOrBothPartsAndCountsEquipmentInACarriedKit() {
+        assertEquals(List.of(Set.of(ItemID.NET, ItemID.NET_TRAP), Set.of(ItemID.ROPE, ItemID.NET_TRAP)),
+                HuntingEquipment.requiredFor(Trap.NET_TRAP, client));
 
         ItemContainer inventory = mock(ItemContainer.class);
         ItemContainer kit = mock(ItemContainer.class);
@@ -36,6 +37,10 @@ public class HuntingEquipmentTest {
         when(inventory.contains(ItemID.HUNTSMANS_KIT)).thenReturn(true);
         when(kit.contains(ItemID.NET)).thenReturn(true);
 
-        assertEquals(List.of(Set.of(ItemID.ROPE)), HuntingEquipment.requiredFor(Trap.NET_TRAP, client));
+        assertEquals(List.of(Set.of(ItemID.ROPE, ItemID.NET_TRAP)), HuntingEquipment.requiredFor(Trap.NET_TRAP, client));
+
+        when(kit.contains(ItemID.NET)).thenReturn(false);
+        when(kit.contains(ItemID.NET_TRAP)).thenReturn(true);
+        assertTrue(HuntingEquipment.requiredFor(Trap.NET_TRAP, client).isEmpty());
     }
 }
