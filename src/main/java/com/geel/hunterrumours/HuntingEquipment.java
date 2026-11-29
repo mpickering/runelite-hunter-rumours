@@ -1,0 +1,55 @@
+package com.geel.hunterrumours;
+
+import com.geel.hunterrumours.enums.Trap;
+import net.runelite.api.Client;
+import net.runelite.api.ItemContainer;
+import net.runelite.api.gameval.InventoryID;
+import net.runelite.api.gameval.ItemID;
+
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+final class HuntingEquipment {
+    private static final Set<Integer> KNIVES = Set.of(ItemID.KNIFE, ItemID.FLETCHING_KNIFE);
+
+    private HuntingEquipment() {
+    }
+
+    static List<Set<Integer>> requiredFor(Trap trap, Client client) {
+        List<Set<Integer>> requirements = requiredFor(trap);
+        ItemContainer inventory = client.getItemContainer(InventoryID.INV);
+        if (requirements.isEmpty() || inventory == null || !inventory.contains(ItemID.HUNTSMANS_KIT)) {
+            return requirements;
+        }
+
+        ItemContainer kit = client.getItemContainer(InventoryID.HUNTSMANS_KIT);
+        if (kit == null) {
+            return requirements;
+        }
+        return requirements.stream()
+                .filter(group -> group.stream().noneMatch(kit::contains))
+                .collect(Collectors.toList());
+    }
+
+    private static List<Set<Integer>> requiredFor(Trap trap) {
+        switch (trap) {
+            case SNARE:
+                return List.of(Set.of(trap.getItemId(), ItemID.PACK_OJIBWAY_BIRD_SNARE, net.runelite.api.ItemID.HUNTER_KIT));
+            case BOX_TRAP:
+                return List.of(Set.of(trap.getItemId(), ItemID.PACK_BOX_TRAP, net.runelite.api.ItemID.HUNTER_KIT));
+            case NET_TRAP:
+                return List.of(Set.of(trap.getItemId()), Set.of(ItemID.ROPE));
+            case NOOSE:
+                return List.of(Set.of(trap.getItemId(), net.runelite.api.ItemID.HUNTER_KIT));
+            case PIT:
+                return List.of(KNIVES, Set.of(trap.getItemId(), ItemID.HG_HUNTER_SPEAR, net.runelite.api.ItemID.HUNTER_KIT));
+            case DEADFALL:
+                // Logs can be gathered at the hunting site.
+                return List.of(KNIVES);
+            default:
+                // Includes barehanded catching, hired falcons, Herbiboar and Telekinetic Grab for goats.
+                return List.of();
+        }
+    }
+}

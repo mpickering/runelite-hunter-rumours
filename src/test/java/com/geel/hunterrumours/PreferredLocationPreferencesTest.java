@@ -30,6 +30,15 @@ public class PreferredLocationPreferencesTest
     }
 
     @Test
+    public void routesToDistinctSpawnsInThePreferredArea()
+    {
+        var feldip = preferences.getSpawnPoints(RumourLocation.RED_CHINCHOMPA_FELDIP_HUNTER_AREA_1);
+        assertEquals(11, feldip.size());
+        assertTrue(feldip.contains(RumourLocation.RED_CHINCHOMPA_FELDIP_HUNTER_AREA_11.getWorldPoint()));
+        assertFalse(feldip.contains(RumourLocation.RED_CHINCHOMPA_GWENITH_HUNTER_AREA_1.getWorldPoint()));
+    }
+
+    @Test
     public void initializesWithFirstFairyRingLocationRatherThanFirstLocation()
     {
         preferences.initializeDefaults();

@@ -37,6 +37,7 @@ import net.runelite.client.Notifier;
 import javax.inject.Inject;
 import java.awt.*;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @PluginDescriptor(
         name = "Hunter Rumours",
@@ -129,7 +130,7 @@ public class HunterRumoursPlugin extends Plugin {
     private NavigationButton preferredLocationNavigationButton;
     private boolean preferredLocationNavigationAdded;
     private boolean shortestPathActive;
-    private WorldPoint shortestPathTarget;
+    private RumourLocation shortestPathLocation;
     private int latestInteractionTime = -1;
 
     // Tracks whether the fairy ring panel is presently open.
@@ -1048,24 +1049,25 @@ public class HunterRumoursPlugin extends Plugin {
         }
 
         WorldPoint start = localPlayer.getWorldLocation();
-        WorldPoint target = preferredLocationPreferences.getPreferredLocation(rumour).getWorldPoint();
-        if (start == null || target == null || target.equals(shortestPathTarget)) {
+        RumourLocation preferred = preferredLocationPreferences.getPreferredLocation(rumour);
+        if (start == null || preferred == shortestPathLocation) {
             return;
         }
 
-        Map<String, Object> data = new HashMap<>();
-        data.put("start", start);
-        data.put("target", target);
-        eventBus.post(new PluginMessage("shortestpath", "path", data));
+        var requirements = HuntingEquipment.requiredFor(rumour.getTrap(), client);
+        var targets = preferredLocationPreferences.getSpawnPoints(preferred).stream()
+                .map(point -> requirements.isEmpty() ? point : Map.of("point", point, "requirements", requirements))
+                .collect(Collectors.toList());
+        eventBus.post(new PluginMessage("shortestpath", "path", Map.of("start", start, "target", targets)));
         shortestPathActive = true;
-        shortestPathTarget = target;
+        shortestPathLocation = preferred;
     }
 
     private void clearShortestPath() {
         if (shortestPathActive) {
             eventBus.post(new PluginMessage("shortestpath", "clear"));
             shortestPathActive = false;
-            shortestPathTarget = null;
+            shortestPathLocation = null;
         }
     }
 

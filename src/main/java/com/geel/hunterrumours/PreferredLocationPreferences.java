@@ -3,11 +3,13 @@ package com.geel.hunterrumours;
 import com.geel.hunterrumours.enums.Creature;
 import com.geel.hunterrumours.enums.Rumour;
 import com.geel.hunterrumours.enums.RumourLocation;
+import net.runelite.api.coords.WorldPoint;
 import net.runelite.client.config.ConfigManager;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -15,6 +17,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
 
 /** Stores the preferred hunting location for each rumour creature. */
 @Singleton
@@ -154,6 +157,18 @@ public class PreferredLocationPreferences
     public List<RumourLocation> getLocations(Creature creature)
     {
         return locationsByCreature.getOrDefault(creature, Collections.emptyList());
+    }
+
+    List<WorldPoint> getSpawnPoints(RumourLocation preferred)
+    {
+        Creature creature = preferred.getRumour().getTargetCreature();
+        String area = normalize(preferred.getLocationName());
+        return Arrays.stream(RumourLocation.values())
+                .filter(location -> location.getRumour().getTargetCreature() == creature)
+                .filter(location -> normalize(location.getLocationName()).equals(area))
+                .map(RumourLocation::getWorldPoint)
+                .distinct()
+                .collect(Collectors.toList());
     }
 
     public String getDisplayName(Creature creature)
