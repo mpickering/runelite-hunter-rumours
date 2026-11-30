@@ -8,6 +8,7 @@ import net.runelite.api.gameval.ItemID;
 import org.junit.Test;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import static org.junit.Assert.assertEquals;
@@ -20,9 +21,23 @@ public class HuntingEquipmentTest {
 
     @Test
     public void leavesAlternativeHuntingMethodsUnrestricted() {
-        for (Trap trap : List.of(Trap.BUTTERFLY, Trap.FALCONRY, Trap.NOOSE_HERBIBOAR, Trap.GOAT_PIT)) {
+        for (Trap trap : List.of(Trap.BUTTERFLY, Trap.NOOSE_HERBIBOAR, Trap.GOAT_PIT)) {
             assertTrue(HuntingEquipment.requiredFor(trap, client).isEmpty());
         }
+    }
+
+    @Test
+    public void requires500CoinsUnlessFalconIsAlreadyRented() {
+        assertEquals(List.of(Map.of(ItemID.COINS, 500)), HuntingEquipment.requiredFor(Trap.FALCONRY, client));
+
+        ItemContainer equipment = mock(ItemContainer.class);
+        when(client.getItemContainer(InventoryID.WORN)).thenReturn(equipment);
+        when(equipment.contains(ItemID.FALCON_ON_GLOVES)).thenReturn(true);
+        assertTrue(HuntingEquipment.requiredFor(Trap.FALCONRY, client).isEmpty());
+
+        when(equipment.contains(ItemID.FALCON_ON_GLOVES)).thenReturn(false);
+        when(equipment.contains(ItemID.FALCON_GLOVES)).thenReturn(true);
+        assertTrue(HuntingEquipment.requiredFor(Trap.FALCONRY, client).isEmpty());
     }
 
     @Test
