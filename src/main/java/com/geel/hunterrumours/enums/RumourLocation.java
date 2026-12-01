@@ -484,6 +484,15 @@ public enum RumourLocation
 	@Getter
 	private final WorldPoint WorldPoint;
 
+	public static List<WorldPoint> getSpawnPoints(Creature creature)
+	{
+		return Arrays.stream(values())
+				.filter(location -> location.getRumour().getTargetCreature() == creature)
+				.map(RumourLocation::getWorldPoint)
+				.distinct()
+				.collect(Collectors.toList());
+	}
+
 	/**
 	 * Gets all RumourLocations linked to the given Rumour
 	 */

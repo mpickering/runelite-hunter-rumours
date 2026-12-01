@@ -129,7 +129,7 @@ public interface HunterRumoursConfig extends Config {
             position = 1,
             keyName = "useShortestPath",
             name = "Use 'Shortest Path' Plugin",
-            description = "Ask the Shortest Path plugin to route to the preferred location for the current rumour.",
+            description = "Ask the Shortest Path plugin to find the quickest route to a spawn for the current rumour.",
             warning = "This will only work if you have the 'Shortest Path' plugin installed and enabled.",
             section = preferredLocationsSection
     )

@@ -129,8 +129,7 @@ public class HunterRumoursPlugin extends Plugin {
 
     private NavigationButton preferredLocationNavigationButton;
     private boolean preferredLocationNavigationAdded;
-    private boolean shortestPathActive;
-    private RumourLocation shortestPathLocation;
+    private Creature shortestPathCreature;
     private int latestInteractionTime = -1;
 
     // Tracks whether the fairy ring panel is presently open.
@@ -203,7 +202,6 @@ public class HunterRumoursPlugin extends Plugin {
         if (configChanged.getKey().startsWith(PreferredLocationPreferences.CREATURE_KEY_PREFIX)
                 || configChanged.getKey().equals(PreferredLocationPreferences.INITIALIZED_KEY)) {
             preferredLocationPreferences.refreshPreference(configChanged.getKey());
-            clientThread.invoke(this::handleShortestPath);
             return;
         }
 
@@ -1049,25 +1047,23 @@ public class HunterRumoursPlugin extends Plugin {
         }
 
         WorldPoint start = localPlayer.getWorldLocation();
-        RumourLocation preferred = preferredLocationPreferences.getPreferredLocation(rumour);
-        if (start == null || preferred == shortestPathLocation) {
+        Creature creature = rumour.getTargetCreature();
+        if (start == null || creature == shortestPathCreature) {
             return;
         }
 
         var requirements = HuntingEquipment.requiredFor(rumour.getTrap(), client);
-        var targets = preferredLocationPreferences.getSpawnPoints(preferred).stream()
+        var targets = RumourLocation.getSpawnPoints(creature).stream()
                 .map(point -> requirements.isEmpty() ? point : Map.of("point", point, "requirements", requirements))
                 .collect(Collectors.toList());
         eventBus.post(new PluginMessage("shortestpath", "path", Map.of("start", start, "target", targets)));
-        shortestPathActive = true;
-        shortestPathLocation = preferred;
+        shortestPathCreature = creature;
     }
 
     private void clearShortestPath() {
-        if (shortestPathActive) {
+        if (shortestPathCreature != null) {
             eventBus.post(new PluginMessage("shortestpath", "clear"));
-            shortestPathActive = false;
-            shortestPathLocation = null;
+            shortestPathCreature = null;
         }
     }
 

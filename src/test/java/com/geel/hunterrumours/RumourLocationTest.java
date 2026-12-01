@@ -1,14 +1,27 @@
 package com.geel.hunterrumours;
 
+import com.geel.hunterrumours.enums.Creature;
 import com.geel.hunterrumours.enums.Rumour;
 import com.geel.hunterrumours.enums.RumourLocation;
 
+import java.util.Collections;
+
 import static org.junit.Assert.fail;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
 public class RumourLocationTest {
+
+    @Test
+    public void routesToDistinctSpawnsAcrossAllAreasAndRumourNames() {
+        var spawns = RumourLocation.getSpawnPoints(Creature.RED_CHINCHOMPA);
+        var feldip = RumourLocation.RED_CHINCHOMPA_FELDIP_HUNTER_AREA_11.getWorldPoint();
+        assertEquals(1, Collections.frequency(spawns, feldip));
+        assertTrue(spawns.contains(RumourLocation.RED_CHINCHOMPA_GWENITH_HUNTER_AREA_1.getWorldPoint()));
+        assertTrue(spawns.contains(RumourLocation.RED_CHINCHOMPA_2_TLATI_RAINFOREST_1.getWorldPoint()));
+    }
 
     @Test
     public void snowyKnightUpperLevelUsesPlaneOne() {
